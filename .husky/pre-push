@@ -1,5 +1,8 @@
-# husky setzt core.hooksPath=.husky/_ -> .git/hooks/pre-push feuert nicht mehr.
-# Zentraler main-Push-Schutz muss hier gespiegelt werden (siehe sproutling/.husky/pre-push).
-GATE="$HOME/dev/git-hooks/pre-push-gate.sh"
+# husky setzt core.hooksPath=.husky/_ -> der globale pre-push (B2, kein Direkt-Push
+# auf main) sieht dieses Repo nur ueber diesen Rueckruf. Reiner Rueckruf: exec
+# reicht stdin (die Ref-Liste) und den Exit-Code unveraendert durch.
+# Fail-closed: fehlt der globale Hook, wird der Push abgelehnt (LES-9l32).
+GATE="$HOME/.config/git/hooks/pre-push"
 if [ -x "$GATE" ]; then exec "$GATE" "$@"; fi
-echo "pre-push: shared gate nicht gefunden — uebersprungen."; exit 0
+echo "pre-push: globaler Hook fehlt oder ist nicht ausfuehrbar: $GATE -- Push abgelehnt (fail-closed)." >&2
+exit 1
