@@ -1,3 +1,18 @@
+# Callback (LES-dr1g): core.hooksPath=.husky/_ ersetzt .git/hooks komplett,
+# darum sieht der globale ~/.config/git/hooks/pre-commit (B1, Z1/Z2, T1) dieses
+# Repo nie von selbst. Rueckruf hier, mit Autoritaet fuer den globalen Hook:
+# lehnt er ab, bricht dieser Hook mit demselben Code ab. Fail-closed: fehlt der
+# globale Hook oder ist er nicht ausfuehrbar, wird der Commit abgelehnt.
+GIT_HOOKS_GLOBAL_PRE_COMMIT="$HOME/.config/git/hooks/pre-commit"
+if [ -x "$GIT_HOOKS_GLOBAL_PRE_COMMIT" ]; then
+  "$GIT_HOOKS_GLOBAL_PRE_COMMIT" "$@"
+  gh_rc=$?
+  [ "$gh_rc" -eq 0 ] || exit "$gh_rc"
+else
+  echo "pre-commit: globaler Hook fehlt oder ist nicht ausfuehrbar: $GIT_HOOKS_GLOBAL_PRE_COMMIT -- Commit abgelehnt (fail-closed, LES-dr1g)." >&2
+  exit 1
+fi
+
 # DD-410: Secret-Scanner zuerst (husky core.hooksPath haengt .git/hooks/* aus —
 # der frueher dort lebende Scanner muss hier gespiegelt werden, sonst laeuft er nie).
 bash "$(dirname "$0")/../scripts/secret-scan.sh"
